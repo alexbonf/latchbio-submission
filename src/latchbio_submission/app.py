@@ -55,20 +55,24 @@ passes = correct.groupby(labels.cause).sum().sum(axis=1)
 attempts = labels.cause.value_counts() * len(ranked)
 per_cause = ", ".join(f"{CAUSES[c]} {passes[c]}/{attempts[c]}" for c in passes.sort_values(ascending=False, kind="stable").index)
 
+# The discussion and conclusions are fixed text. Rewrite them if the labels or replies change.
 show("heading", "Overview")
 show(
     "text",
     f"""
 **Background.** The ECG records the heart's electrical activity, and the pulse oximeter (PPG) records the pulse of blood in the finger. Both follow the heartbeat, so their rates should agree. When they don't, a sensor may have failed or the patient may need attention, and a clinician has to work out which.
 
-**Research question.** Can a large language model identify why the ECG and the pulse oximeter disagree, using only an image of the two signals?
+**Research question.** Can a Large Language Model (LLM) identify why the ECG and the pulse oximeter disagree, using only an image of the two signals?
 
-**Method.** We selected {len(labels)} recordings from surgery, each from a different patient, from the open VitalDB dataset. In each one the ECG rate was higher than the pulse rate, or the pulse rate was missing. The models chose between four causes: a PPG sensor fault, an irregular heart rhythm, poor blood flow to the hand, or ECG noise. The correct answers were set using a separate pressure sensor inside an artery, which the models did not see. Each model answered each question once, in a new chat, with the same prompt.
+**Method.** We selected {len(labels)} recordings from surgery, each from a different patient, from the open VitalDB dataset. Each recording was evaluated by three independent LLM: Haiku 5.5, Sonnet 5.5, and Opus 5.5 all at medium thinking effort. In each one the ECG rate was higher than the pulse rate, or the pulse rate was missing. The models chose between four causes: a PPG sensor fault, an irregular heart rhythm, poor blood flow to the hand, or ECG noise. The correct answers were set using a separate pressure sensor inside an artery, which the models did not see. Each model answered each question once, in a new chat, with the same prompt.
 
 **Results.** Questions answered correctly: {scores}. Giving the same answer every time would score {labels.cause.value_counts(normalize=True).max():.0%}. Correct answers by cause, all models combined: {per_cause}.
 
-**Conclusions.** Sonnet and Opus recognised every sensor fault and every case of ECG noise, while Haiku often chose irregular rhythm regardless of the cause. Poor blood flow was the main weakness of all three models, usually mistaken for a sensor fault or an irregular rhythm. Mistaking poor blood flow for a sensor fault matters most, because it could lead staff to adjust the sensor instead of checking the patient. With {len(labels)} questions and answers not confirmed by a clinician, these findings are preliminary: they do not show which model is best, or that any of them is ready for clinical use.
-"""
+**Discussion.** Sonnet and Opus recognised every sensor fault and every case of ECG noise, while Haiku often chose irregular rhythm regardless of the cause. Poor blood flow was the main weakness of all three models, usually mistaken for a sensor fault or an irregular rhythm. Mistaking poor blood flow for a sensor fault matters most, because it could lead staff to adjust the sensor instead of checking the patient.
+Sonnet scored higher than Opus, although Opus is marketed as the more capable model. The gap comes from a single question (w02, poor blood flow); their other 11 answers were identical. There are two likely explanations. First, perception: Sonnet noticed tiny pulses in the almost flat PPG, while Opus reported no pulse and chose a sensor fault. Second, chance: Sonnet's confidence in that answer was only 40 out of 100, and with one attempt per question a repeat run could reverse the gap.
+
+**Conclusions.** This approach shows a preliminary evaluation benchmark among Claude's three models: Haiku, Sonnet and Opus, laying the groundwork for future work on AI assistants for clinicians. The benchmark is small, hence its results should be interpreted with caution.
+""",
 )
 
 show("heading", "Results")
