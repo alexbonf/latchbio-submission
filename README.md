@@ -13,11 +13,44 @@ The ECG and the pulse oximeter (PPG) both track the heartbeat, so their rates sh
 
 The arterial line, a separate pressure sensor inside an artery, was used only to set the answers. The models never saw it.
 
-## See the results
+## Setup and run the app
+
+First, get the code:
+
+```
+git clone https://github.com/alexbonf/latchbio-submission.git
+cd latchbio-submission
+```
+
+Run all commands below from this folder. The first install can take a few minutes.
+
+**With uv.** This installs everything, including the right Python version:
 
 ```
 uv run streamlit run src/latchbio_submission/app.py
 ```
+
+**Without uv.** You need Python 3.15 or newer (check with `python3 --version`). On macOS or Linux:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install .
+streamlit run src/latchbio_submission/app.py
+```
+
+On Windows (PowerShell):
+
+```
+py -3.15 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install .
+streamlit run src/latchbio_submission/app.py
+```
+
+If your Python is older, the easiest fix is to [install uv](https://docs.astral.sh/uv/getting-started/installation/) and use the first option.
+
+The app opens in your browser at http://localhost:8501. Press Ctrl+C in the terminal to stop it. To see the results without installing anything, open [Results.pdf](Results.pdf).
 
 ## Read the results
 
