@@ -1,0 +1,20 @@
+[project]
+name = "latchbio-submission"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "alessandro", email = "abonfiglioai@gmail.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "vitaldb>=1.7.2",
+]
+
+[project.scripts]
+latchbio-submission = "latchbio_submission:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
