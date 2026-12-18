@@ -1,5 +1,5 @@
 # Can an LLM explain why the ECG and pulse oximeter disagree?
-Please, find the full working repository at:
+Please, find the full working repository at: https://github.com/alexbonf/latchbio-submission
 - SUBMISSION.MD
 - Results.pdf
 
