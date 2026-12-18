@@ -5,10 +5,23 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 from figures import draw, draw_choices
+from pdf import build_pdf
 from score import CAUSES, read_replies
 
 st.set_page_config(page_title="ECG vs PPG eval", layout="wide")
-st.title("Why do the ECG and pulse oximeter disagree?")
+TITLE = "Why do the ECG and pulse oximeter disagree?"
+st.title(TITLE)
+export = st.container()  # filled once every exported section exists
+
+SHOW = {"heading": st.header, "text": st.markdown, "caption": st.caption, "figure": st.pyplot, "table": st.table}
+exported = []
+
+
+def show(kind, content):
+    """Show a section in the app and record it for the PDF."""
+    exported.append((kind, content))
+    SHOW[kind](content)
+
 
 labels = pd.read_csv("eval/labels.csv").set_index("id")
 replies = {}
@@ -19,8 +32,10 @@ for file in sorted(Path("eval/results").glob("*.jsonl")):
         replies[model] = found
     else:
         st.info(f"{model}: no results yet")
+        exported.append(("text", f"**{model}:** no results yet"))
     if problems:
         st.warning(f"{model}: " + "; ".join(problems))
+        exported.append(("text", f"**{model}:** " + "; ".join(problems)))
 if not replies:
     st.stop()
 
@@ -40,8 +55,9 @@ passes = correct.groupby(labels.cause).sum().sum(axis=1)
 attempts = labels.cause.value_counts() * len(ranked)
 per_cause = ", ".join(f"{CAUSES[c]} {passes[c]}/{attempts[c]}" for c in passes.sort_values(ascending=False, kind="stable").index)
 
-st.header("Overview")
-st.markdown(
+show("heading", "Overview")
+show(
+    "text",
     f"""
 **Background.** The ECG records the heart's electrical activity, and the pulse oximeter (PPG) records the pulse of blood in the finger. Both follow the heartbeat, so their rates should agree. When they don't, a sensor may have failed or the patient may need attention, and a clinician has to work out which.
 
@@ -55,9 +71,10 @@ st.markdown(
 """
 )
 
-st.header("Results")
-st.pyplot(draw(labels, correct, confidence))
-st.caption(
+show("heading", "Results")
+show("figure", draw(labels, correct, confidence))
+show(
+    "caption",
     "**Figure 1: Benchmark performance by model.** "
     "**A,** Pass rate, defined as the share of questions for which the model chose the correct cause. Boxes give the percentage and the number of questions passed. "
     "Error bars are 95% Student-t intervals with the question as the sampling unit, cut off at 0% and 100%. "
@@ -68,8 +85,10 @@ st.caption(
     "**D,** Outcome of each question, grouped by correct cause. Each column is one question, identified by the ID below it. Filled squares are passed, outlined squares are failed. "
     "In all panels, models are ordered by overall pass rate, and unanswered questions count as failed."
 )
+exported.append(("heading", "Limits to keep in mind"))
 with st.expander("Limits to keep in mind"):
-    st.markdown(
+    show(
+        "text",
         f"""
 - **Small:** one answer moves a model's pass rate by about {100 / len(labels):.0f} points, and each model saw each question once. Differences between models may be chance.
 - **Labels are not clinically confirmed.** An AI assistant assigned them from the waveforms, using an arterial line the models never saw. Poor blood flow is the least certain.
@@ -79,25 +98,30 @@ with st.expander("Limits to keep in mind"):
 """
     )
 
-st.header("Which cause each model chose")
-st.pyplot(draw_choices(labels, given[ranked]))
-st.caption(
+show("heading", "Which cause each model chose")
+show("figure", draw_choices(labels, given[ranked]))
+show(
+    "caption",
     "**Figure 2: Chosen cause against correct cause.** Each grid shows one model. Rows give the correct cause and columns give the cause the model chose. "
     "Numbers count questions, darker cells indicate higher counts, and blank cells are zero. "
     "Outlined cells on the diagonal are correct answers; cells off the diagonal are errors, with the column showing which cause was chosen instead. "
     "Unanswered questions are not shown."
 )
 
-st.header("Every answer")
+show("heading", "Every answer")
 table = pd.DataFrame({"Correct cause": labels.cause.map(name)})
 for model in replies:
     table[model] = ["✅ " if ok else "❌ " for ok in correct[model]] + given[model].map(name)
-st.table(table)
-st.caption(
+show("table", table)
+show(
+    "caption",
     "**Table 1: Answers to every question.** Each row is one question, identified by its ID. The second column gives the correct cause, and the remaining columns give the cause chosen by each model. "
     "✅ marks an answer that matches the correct cause and ❌ marks one that does not. Numbers before the cause names are the answer codes used in the prompt."
 )
 
+export.download_button("Export to PDF", data=lambda: build_pdf(TITLE, exported), file_name="ecg-ppg-eval.pdf", mime="application/pdf")
+
+# Not exported: this section depends on the question chosen.
 st.header("Look at one question")
 question = st.selectbox("Question", labels.index)
 st.image(f"eval/images/{question}.png")

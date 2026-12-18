@@ -1,11 +1,14 @@
 """Results figure in the style of LatchBio's benchmark papers, shown by app.py."""
 
-import matplotlib.pyplot as plt
+import matplotlib
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyBboxPatch, Rectangle
 from scipy.stats import t
 from score import CAUSES
+
+matplotlib.use("Agg")  # draw without opening windows, which a web server cannot do
+import matplotlib.pyplot as plt
 
 ORANGE, TEAL, INK, MUTED, GRID = "#c87941", "#2a9d8f", "#1a1a1a", "#6b6b6b", "#d9d5c9"
 HEAT = LinearSegmentedColormap.from_list("heat", ["#f7ede4", ORANGE])
@@ -96,6 +99,7 @@ def draw(labels, correct, confidence):
         for ax in (c, d):
             ax.spines[:].set_visible(False)
             ax.tick_params(which="both", length=0)
+        plt.close(fig)  # frees memory; the figure can still be shown and saved
         return fig
 
 
@@ -123,4 +127,5 @@ def draw_choices(labels, given):
             ax.spines[:].set_visible(False)
             ax.tick_params(which="both", length=0)
         axes[0][0].set_ylabel("Correct cause")
+        plt.close(fig)  # frees memory; the figure can still be shown and saved
         return fig
