@@ -1,4 +1,7 @@
 # Can an LLM explain why the ECG and pulse oximeter disagree?
+Please, find the full working repository at:
+- SUBMISSION.MD
+- Results.pdf
 
 ## 1. Chosen dataset and scientific question
 
@@ -76,7 +79,7 @@
 
 ***Figure 3: Chosen cause against correct cause.** Each grid shows one model. Numbers count questions, and blank cells are zero. Outlined cells are correct answers; all other cells are errors.*
 
-The full replies, with each model's evidence, are in [eval/results/](eval/results/). To explore them interactively, run:
+The full results report, including the answer each model gave to every question, is in [Results.pdf](Results.pdf). The raw replies, with each model's evidence, are in [eval/results/](eval/results/). To explore them interactively, run:
 
 ```
 uv run streamlit run src/latchbio_submission/app.py --server.address localhost
