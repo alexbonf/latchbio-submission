@@ -11,11 +11,6 @@ st.set_page_config(page_title="ECG vs PPG eval", layout="wide")
 st.title("Why do the ECG and pulse oximeter disagree?")
 
 labels = pd.read_csv("eval/labels.csv").set_index("id")
-st.write(
-    "When the ECG heart rate is higher than the pulse oximeter (PPG) rate, or the pulse rate disappears, a clinician has to work out why. "
-    f"Each model saw {len(labels)} real recordings from surgery and chose one of {len(CAUSES)} causes for each."
-)
-
 replies = {}
 for file in sorted(Path("eval/results").glob("*.jsonl")):
     model = file.stem.capitalize()
@@ -39,6 +34,27 @@ def name(cause):
     return "no answer" if pd.isna(cause) else f"{int(cause)} = {CAUSES[int(cause)]}"
 
 
+ranked = correct.mean().sort_values(ascending=False, kind="stable").index
+scores = ", ".join(f"**{m} {correct[m].sum()}/{len(labels)} ({correct[m].mean():.0%})**" for m in ranked)
+passes = correct.groupby(labels.cause).sum().sum(axis=1)
+attempts = labels.cause.value_counts() * len(ranked)
+per_cause = ", ".join(f"{CAUSES[c]} {passes[c]}/{attempts[c]}" for c in passes.sort_values(ascending=False, kind="stable").index)
+
+st.header("Overview")
+st.markdown(
+    f"""
+**Background.** The ECG records the heart's electrical activity, and the pulse oximeter (PPG) records the pulse of blood in the finger. Both follow the heartbeat, so their rates should agree. When they don't, a sensor may have failed or the patient may need attention, and a clinician has to work out which.
+
+**Research question.** Can a large language model identify why the ECG and the pulse oximeter disagree, using only an image of the two signals?
+
+**Method.** We selected {len(labels)} recordings from surgery, each from a different patient, from the open VitalDB dataset. In each one the ECG rate was higher than the pulse rate, or the pulse rate was missing. The models chose between four causes: a PPG sensor fault, an irregular heart rhythm, poor blood flow to the hand, or ECG noise. The correct answers were set using a separate pressure sensor inside an artery, which the models did not see. Each model answered each question once, in a new chat, with the same prompt.
+
+**Results.** Questions answered correctly: {scores}. Giving the same answer every time would score {labels.cause.value_counts(normalize=True).max():.0%}. Correct answers by cause, all models combined: {per_cause}.
+
+**Conclusions.** Sonnet and Opus recognised every sensor fault and every case of ECG noise, while Haiku often chose irregular rhythm regardless of the cause. Poor blood flow was the main weakness of all three models, usually mistaken for a sensor fault or an irregular rhythm. Mistaking poor blood flow for a sensor fault matters most, because it could lead staff to adjust the sensor instead of checking the patient. With {len(labels)} questions and answers not confirmed by a clinician, these findings are preliminary: they do not show which model is best, or that any of them is ready for clinical use.
+"""
+)
+
 st.header("Results")
 st.pyplot(draw(labels, correct, confidence))
 st.caption(
@@ -57,15 +73,14 @@ with st.expander("Limits to keep in mind"):
         f"""
 - **Small:** one answer moves a model's pass rate by about {100 / len(labels):.0f} points, and each model saw each question once. Differences between models may be chance.
 - **Labels are not clinically confirmed.** An AI assistant assigned them from the waveforms, using an arterial line the models never saw. Poor blood flow is the least certain.
+- **Faint pulses:** in the blood flow questions the PPG pulses are hard to see in the image, so a wrong answer may reflect eyesight rather than reasoning.
 - **Clear examples only:** ambiguous recordings were left out, so real mismatches would be harder.
 - **Partial shortcut:** the pulse rate disappears in every sensor and blood flow question, and never in the others. That alone narrows four choices to two.
 """
     )
 
 st.header("Which cause each model chose")
-# Same model order as the results figure: best first.
-best_first = correct.mean().sort_values(ascending=False, kind="stable").index
-st.pyplot(draw_choices(labels, given[best_first]))
+st.pyplot(draw_choices(labels, given[ranked]))
 st.caption(
     "**Figure 2: Chosen cause against correct cause.** Each grid shows one model. Rows give the correct cause and columns give the cause the model chose. "
     "Numbers count questions, darker cells indicate higher counts, and blank cells are zero. "
