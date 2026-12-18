@@ -89,18 +89,6 @@ show(
     "**D,** Outcome of each question, grouped by correct cause. Each column is one question, identified by the ID below it. Filled squares are passed, outlined squares are failed. "
     "In all panels, models are ordered by overall pass rate, and unanswered questions count as failed."
 )
-exported.append(("heading", "Limits to keep in mind"))
-with st.expander("Limits to keep in mind"):
-    show(
-        "text",
-        f"""
-- **Small:** one answer moves a model's pass rate by about {100 / len(labels):.0f} points, and each model saw each question once. Differences between models may be chance.
-- **Labels are not clinically confirmed.** An AI assistant assigned them from the waveforms, using an arterial line the models never saw. Poor blood flow is the least certain.
-- **Faint pulses:** in the blood flow questions the PPG pulses are hard to see in the image, so a wrong answer may reflect eyesight rather than reasoning.
-- **Clear examples only:** ambiguous recordings were left out, so real mismatches would be harder.
-- **Partial shortcut:** the pulse rate disappears in every sensor and blood flow question, and never in the others. That alone narrows four choices to two.
-"""
-    )
 
 show("heading", "Which cause each model chose")
 show("figure", draw_choices(labels, given[ranked]))
