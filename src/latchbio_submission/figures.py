@@ -1,8 +1,9 @@
 """Results figure in the style of LatchBio's benchmark papers, shown by app.py."""
 
 import matplotlib.pyplot as plt
+import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Rectangle
 from scipy.stats import t
 from score import CAUSES
 
@@ -25,7 +26,8 @@ def mono_ticks(ax, axis):
         label.set(**MONO, fontsize=10)
 
 
-def draw(labels, correct):
+def draw(labels, correct, confidence):
+    """Four panels: pass rate, confidence, pass rate by cause, and every result."""
     n = len(labels)
     correct = correct[correct.mean().sort_values(ascending=False, kind="stable").index]
     models = list(correct)
@@ -48,14 +50,21 @@ def draw(labels, correct):
         a.grid(axis="x")
         mono_ticks(a, "x")
 
-        title(b, "B", "Pass rate by cause", f"Mean of {len(models)} models, {n // len(by_cause)} questions per cause")
-        mean = by_cause.mean(axis=1)
-        b.bar([name.replace(" ", "\n", 1) for name in names], mean, width=0.55, color=TEAL)
-        for x, v in enumerate(mean):
-            b.text(x, v + 2, f"{v:.1f}", ha="center", fontsize=10, **MONO)
-        b.set(ylim=(0, 100), ylabel="Mean pass rate (%)")
-        b.grid(axis="y")
-        mono_ticks(b, "y")
+        title(b, "B", "Confidence when right and when wrong", "One dot per answer; the line marks the average")
+        for y, m in enumerate(models):
+            for passed, lane, face, edge in ((True, y - 0.17, TEAL, "white"), (False, y + 0.17, "white", ORANGE)):
+                values = confidence.loc[correct[m] == passed, m].dropna().sort_values()
+                if values.empty:
+                    continue
+                # Equal values are stacked so that every answer stays visible.
+                lift = values.groupby(values).cumcount() * 0.075
+                b.scatter(values, lane - lift if passed else lane + lift, s=62, color=face, edgecolor=edge, linewidth=1.5, zorder=3)
+                b.plot([values.mean()] * 2, [lane - 0.11, lane + 0.11], color=INK, linewidth=2, zorder=4)
+                b.text(103, lane, f"{'right' if passed else 'wrong'} {values.mean():.0f}", va="center", fontsize=10, **MONO)
+        b.set(xlim=(0, 100), ylim=(len(models) - 0.4, -0.6), xlabel="Model's stated confidence (0 to 100)")
+        b.set_yticks(range(len(models)), models)
+        b.grid(axis="x")
+        mono_ticks(b, "x")
 
         title(c, "C", "Pass rate by model and cause", "Percent of questions passed")
         c.imshow(by_cause.T, cmap=HEAT, vmin=0, vmax=100, aspect="auto")
@@ -87,4 +96,31 @@ def draw(labels, correct):
         for ax in (c, d):
             ax.spines[:].set_visible(False)
             ax.tick_params(which="both", length=0)
+        return fig
+
+
+def draw_choices(labels, given):
+    """One small heatmap per model: correct cause against chosen cause. Zeros are left blank."""
+    causes = list(CAUSES)
+    short = ["Sensor", "Rhythm", "Blood flow", "ECG noise"]
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(given.columns), figsize=(14, 4), sharey=True, squeeze=False, gridspec_kw={"wspace": 0.08})
+        for ax, model in zip(axes[0], given):
+            counts = pd.crosstab(labels.cause, given[model]).reindex(index=causes, columns=causes, fill_value=0)
+            ax.imshow(counts, cmap=HEAT, vmin=0, vmax=labels.cause.value_counts().max(), aspect="auto")
+            for y in range(len(causes)):
+                for x in range(len(causes)):
+                    if counts.iloc[y, x]:
+                        ax.text(x, y, counts.iloc[y, x], ha="center", va="center", fontsize=13, **MONO)
+                ax.add_patch(Rectangle((y - 0.46, y - 0.46), 0.92, 0.92, fill=False, edgecolor=TEAL, linewidth=2))
+            ax.set_title(model, fontsize=14, loc="left")
+            ax.set_xticks(range(len(causes)), short)
+            ax.set_yticks(range(len(causes)), short)
+            ax.set_xlabel("Chosen cause")
+            ax.set_xticks([x + 0.5 for x in range(len(causes) - 1)], minor=True)
+            ax.set_yticks([y + 0.5 for y in range(len(causes) - 1)], minor=True)
+            ax.grid(which="minor", color="white", linewidth=2)
+            ax.spines[:].set_visible(False)
+            ax.tick_params(which="both", length=0)
+        axes[0][0].set_ylabel("Correct cause")
         return fig
