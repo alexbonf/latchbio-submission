@@ -13,15 +13,11 @@ The ECG measures the heart's electrical activity. The pulse oximeter (PPG) measu
 
 ## Results
 
-| Model | Correct | Sensor | Rhythm | Blood flow | ECG noise |
-|---|---|---|---|---|---|
-| Haiku | 5/12 (42%) | 1/3 | 3/3 | 0/3 | 1/3 |
-| Sonnet | not run | | | | |
-| Opus | not run | | | | |
+All results are in the Streamlit app:
 
-Haiku chose "irregular rhythm" for 8 of the 12 questions, so its 3/3 there does not show that it recognises irregular rhythms.
-
-Guessing one code for every question scores 3/12 (25%).
+```
+uv run streamlit run src/latchbio_submission/app.py --server.address localhost
+```
 
 ## Method
 
@@ -45,7 +41,7 @@ Guessing one code for every question scores 3/12 (25%).
 1. In the Claude app, open a new incognito chat for each image and each model.
 2. Attach one image from `eval/images/` and paste the text of `eval/prompt.md`.
 3. Paste the one-line reply into `eval/results/opus.jsonl`, `sonnet.jsonl` or `haiku.jsonl`.
-4. Score: `uv run python src/latchbio_submission/score.py`
+4. Open or refresh the app.
 
 To redraw the images: `uv run python src/latchbio_submission/build.py final`. To repeat the search: `build.py scan`, which writes `data/cache/candidates.csv`.
 
