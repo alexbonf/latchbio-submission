@@ -13,7 +13,15 @@ The ECG measures the heart's electrical activity. The pulse oximeter (PPG) measu
 
 ## Results
 
-*Not run yet.* Guessing one code for every question scores 3/12 (25%).
+| Model | Correct | Sensor | Rhythm | Blood flow | ECG noise |
+|---|---|---|---|---|---|
+| Haiku | 5/12 (42%) | 1/3 | 3/3 | 0/3 | 1/3 |
+| Sonnet | not run | | | | |
+| Opus | not run | | | | |
+
+Haiku chose "irregular rhythm" for 8 of the 12 questions, so its 3/3 there does not show that it recognises irregular rhythms.
+
+Guessing one code for every question scores 3/12 (25%).
 
 ## Method
 
