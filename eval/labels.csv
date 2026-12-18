@@ -1,0 +1,13 @@
+id,case,start,cause,reason
+w01,2432,4712,2,"Irregular ECG beats; early beats give a weak or absent pulse in both the arterial line and the PPG"
+w02,409,8290,3,"Regular arterial pulse on every beat but mean pressure only 30 to 40 mmHg; PPG pulses present but tiny"
+w03,5209,2861,1,"Strong PPG pulses earlier, then a burst of movement and a sudden flat trace; arterial line normal"
+w04,6160,18197,4,"Bursts of ECG noise raise the ECG rate; arterial line and PPG are regular and agree"
+w05,1492,33325,1,"Strong PPG pulses until the trace suddenly goes flat and stays flat; arterial line normal"
+w06,6128,5456,2,"Every second ECG beat is a premature ventricular beat; only one pulse per pair in the arterial line and PPG"
+w07,3703,7519,3,"Regular arterial pulse with norepinephrine running; PPG pulses present but tiny"
+w08,3273,7239,4,"Continuous ECG noise gives a false rate near 200; arterial line and PPG are regular and agree"
+w09,1934,13747,3,"Regular arterial pulse with phenylephrine running and mean pressure about 62 mmHg; PPG pulses present but tiny"
+w10,3177,9093,2,"Irregular ECG beats; several give a weak or absent pulse in both the arterial line and the PPG"
+w11,3935,7915,1,"Strong PPG pulses, then movement and a sudden flat trace; strong pulses return later; arterial pulses continue, with some movement artifact"
+w12,2310,4672,4,"Bursts of ECG noise raise the ECG rate; arterial line and PPG are regular and agree"
