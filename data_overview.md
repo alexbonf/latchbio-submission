@@ -2,6 +2,8 @@
 
 [VitalDB](https://vitaldb.net/dataset/) is an open dataset of vital signs recorded during surgery, with clinical records and lab results for the same patients. It covers 6,388 non-cardiac surgery cases from 6,090 patients at Seoul National University Hospital, recorded from August 2016 to June 2017.
 
+Among all data available I focused on the 
+
 | Part | Contents | Format |
 |---|---|---|
 | Intraoperative signals | 196 signal types, about 486,000 recorded tracks | one `.vital` file per case, or one CSV per track |
